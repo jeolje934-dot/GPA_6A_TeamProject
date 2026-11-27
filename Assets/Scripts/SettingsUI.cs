@@ -6,69 +6,82 @@ using UnityEngine.InputSystem;
 public class SettingsUI : MonoBehaviour
 {
     [Header("설정창")]
-    public GameObject settingsPanel;
+    [SerializeField] private GameObject settingsPanel;
 
     [Header("볼륨 슬라이더")]
-    public Slider bgmSlider;
-    public Slider sfxSlider;
+    [SerializeField] private Slider bgmSlider;
+    [SerializeField] private Slider sfxSlider;
 
     [Header("사운드 매니저")]
-    public BGMController bgmController;
+    [SerializeField] private BGMController bgmController;
 
     private bool isOpen = false;
 
-    void Start()
+    private void Start()
     {
+        // 설정창 처음에는 닫기
         settingsPanel.SetActive(false);
 
-        bgmSlider.minValue = 0f;
-        bgmSlider.maxValue = 1f;
+        // 저장된 볼륨 불러오기
+        float bgm = PlayerPrefs.GetFloat("BGMVolume", 0.8f);
+        float sfx = PlayerPrefs.GetFloat("SFXVolume", 0.8f);
 
-        sfxSlider.minValue = 0f;
-        sfxSlider.maxValue = 1f;
+        bgmSlider.value = bgm;
+        sfxSlider.value = sfx;
 
-        bgmSlider.SetValueWithoutNotify(1f);
-        sfxSlider.SetValueWithoutNotify(1f);
+        // 볼륨 적용
+        bgmController.SetBGMVolume(bgm);
+        bgmController.SetSFXVolume(sfx);
 
+        // 슬라이더 이벤트 연결
         bgmSlider.onValueChanged.AddListener(
-            bgmController.SetBGMVolume);
+            bgmController.SetBGMVolume
+        );
 
         sfxSlider.onValueChanged.AddListener(
-            bgmController.SetSFXVolume);
+            bgmController.SetSFXVolume
+        );
     }
 
-    void Update()
+    private void Update()
     {
+        // ESC 키 입력 확인
         if (Keyboard.current != null &&
             Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            if (isOpen)
-                CloseSettings();
-            else
-                OpenSettings();
+            ToggleSettings();
         }
     }
 
-    public void OpenSettings()
+    // 설정창 열기 / 닫기
+    public void ToggleSettings()
     {
-        if (isOpen) return;
+        isOpen = !isOpen;
 
-        isOpen = true;
-        settingsPanel.SetActive(true);
+        settingsPanel.SetActive(isOpen);
 
-        Time.timeScale = 0f;
-        bgmController.PauseBGM();
+        if (isOpen)
+        {
+            Time.timeScale = 0f;
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else
+        {
+            Time.timeScale = 1f;
+
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
     }
 
+    // 설정창 닫기 버튼
     public void CloseSettings()
     {
-        if (!isOpen) return;
-
-        settingsPanel.SetActive(false);
-
-        Time.timeScale = 1f;
-        bgmController.ResumeBGM();
-
-        isOpen = false;
+        if (isOpen)
+        {
+            ToggleSettings();
+        }
     }
 }
