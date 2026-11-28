@@ -9,32 +9,30 @@ public class Coin : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float soundVolume = 1.0f;
 
-    private void OnTriggerEnter(Collider other)
+    // 코인 획득 처리
+    public void Collect(GameObject player)
     {
-        if (other.CompareTag("Player"))
+        if (player != null && coinSound != null)
         {
-            Debug.Log("코인 획득!");
-
             AudioSource sfxAudioSource =
-                other.GetComponent<AudioSource>();
+                player.GetComponent<AudioSource>();
 
-            if (sfxAudioSource != null && coinSound != null)
+            if (sfxAudioSource != null)
             {
                 sfxAudioSource.PlayOneShot(
                     coinSound,
                     soundVolume
                 );
 
-                Debug.Log("코인 사운드 재생 시도");
+                Debug.Log("코인 사운드 재생!");
             }
             else
             {
-                Debug.LogWarning(
-                    "Player AudioSource 또는 Coin Sound가 없습니다."
-                );
+                Debug.LogWarning("Player AudioSource가 없습니다.");
             }
-
-            Destroy(gameObject);
         }
+
+        // 코인 비활성화
+        gameObject.SetActive(false);
     }
 }

@@ -13,21 +13,55 @@ public class CollisionHandler : MonoBehaviour
 
     private void Start()
     {
-        // 게임 시작 시 일시정지 해제
         Time.timeScale = 1f;
     }
 
+    // 장애물 충돌 처리
     private void OnCollisionEnter(Collision collision)
     {
         if (isDead) return;
 
-        // 장애물에 부딪히면 게임 오버
-        if (collision.gameObject.CompareTag("Obstacle"))
+        if (!collision.gameObject.CompareTag("Obstacle"))
+            return;
+
+        // 페이즈 코어 확인
+        PhaseAbility phase = GetComponent<PhaseAbility>();
+
+        if (phase != null &&
+            phase.enabled &&
+            phase.IsPhasing())
         {
-            Die();
+            Collider playerCollider = GetComponent<Collider>();
+
+            if (playerCollider != null && collision.collider != null)
+            {
+                phase.IgnoreCollision(
+                    playerCollider,
+                    collision.collider
+                );
+            }
+
+            Debug.Log("페이즈 발동 중! 장애물 통과!");
+            return;
         }
+
+        // 에너지 실드 확인
+        ShieldAbility shield = GetComponent<ShieldAbility>();
+
+        if (shield != null && shield.enabled)
+        {
+            if (shield.TryAbsorbHit())
+            {
+                Debug.Log("실드가 장애물을 막았습니다!");
+                return;
+            }
+        }
+
+        // 방어 능력이 없으면 게임 오버
+        Die();
     }
 
+    // 코인 및 치장 아이템 획득
     private void OnTriggerEnter(Collider other)
     {
         if (isDead) return;
@@ -39,18 +73,34 @@ public class CollisionHandler : MonoBehaviour
         }
 
         // 코인 획득
-        if (other.CompareTag("Coin"))
+        Coin coin = other.GetComponentInParent<Coin>();
+
+        if (coin != null)
         {
-            GameManager.Instance.AddCoins(1);
+            int coinAmount = 1;
+
+            // 럭키 코어 확인
+            LuckyAbility lucky = GetComponent<LuckyAbility>();
+
+            if (lucky != null && lucky.enabled)
+            {
+                coinAmount *= lucky.GetCoinMultiplier();
+            }
+
+            // 코인 지급
+            GameManager.Instance.AddCoins(coinAmount);
 
             // 게임오버 화면에 획득량 전달
             if (gameOverUI != null)
             {
-                gameOverUI.AddCoins(1);
+                gameOverUI.AddCoins(coinAmount);
             }
 
-            // 획득한 코인 비활성화
-            other.gameObject.SetActive(false);
+            // 코인 사운드 및 비활성화
+            coin.Collect(gameObject);
+
+            Debug.Log("코인 획득량: " + coinAmount);
+
             return;
         }
 
@@ -64,12 +114,13 @@ public class CollisionHandler : MonoBehaviour
         }
     }
 
-
+    // 게임 오버
     public void Die()
     {
         if (isDead) return;
 
         isDead = true;
+
         Debug.Log("게임 오버!");
 
         if (bgmController != null)
@@ -85,11 +136,11 @@ public class CollisionHandler : MonoBehaviour
         Time.timeScale = 0f;
     }
 
+    // 재시작
     public void RestartGame()
     {
         Time.timeScale = 1f;
 
-        // 현재 씬 다시 불러오기
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().buildIndex
         );

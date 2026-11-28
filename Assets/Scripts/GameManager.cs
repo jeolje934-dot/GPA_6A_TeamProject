@@ -136,6 +136,13 @@ public class GameManager : MonoBehaviour
         return equippedAbilityIds.Contains(abilityId);
     }
 
+    // 장착된 모든 능력 ID 가져오기
+    public List<int> GetEquippedAbilityIds()
+    {
+        return new List<int>(equippedAbilityIds);
+    }
+
+
     // 능력 장착 / 해제
     public void SetAbilityEquipped(int abilityId, bool equipped)
     {

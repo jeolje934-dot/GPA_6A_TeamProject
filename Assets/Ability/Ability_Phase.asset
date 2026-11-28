@@ -16,5 +16,5 @@ MonoBehaviour:
   abilityName: "\uD398\uC774\uC988 \uCF54\uC5B4"
   description: "\uC77C\uC815 \uC2DC\uAC04 \uB3D9\uC548 \uC7A5\uC560\uBB3C\uC744 \uD1B5\uACFC\uD560
     \uC218 \uC788\uC2B5\uB2C8\uB2E4."
-  price: 2500
+  price: 4
   icon: {fileID: 0}
