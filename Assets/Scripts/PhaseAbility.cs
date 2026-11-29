@@ -8,9 +8,15 @@ public class PhaseAbility : MonoBehaviour
     [SerializeField] private float phaseDuration = 3f;
     [SerializeField] private float phaseCooldown = 15f;
 
+    [Header("충돌 무시 범위")]
+    [SerializeField] private float detectionRange = 3f;
+
     private float elapsedTime;
     private float remainingTime;
+
     private bool isPhasing;
+
+    private Collider[] playerColliders;
 
     private class CollisionPair
     {
@@ -26,17 +32,20 @@ public class PhaseAbility : MonoBehaviour
         return isPhasing;
     }
 
+    private void Awake()
+    {
+        playerColliders = GetComponentsInChildren<Collider>();
+    }
+
     private void OnEnable()
     {
         elapsedTime = 0f;
         remainingTime = 0f;
         isPhasing = false;
-        RestoreCollisions();
-    }
 
-    private void OnDisable()
-    {
         RestoreCollisions();
+
+        Debug.Log("페이즈 코어 준비 완료!");
     }
 
     private void Update()
@@ -64,46 +73,87 @@ public class PhaseAbility : MonoBehaviour
         }
     }
 
+    // 페이즈 발동
     private void ActivatePhase()
     {
         isPhasing = true;
+
         remainingTime = phaseDuration;
         elapsedTime = 0f;
 
-        Debug.Log("페이즈 발동!");
+        Debug.Log("페이즈 발동! 장애물 통과 시작!");
     }
 
-    // 페이즈 중 장애물 충돌 무시
-    public void IgnoreCollision(
-        Collider playerCollider,
-        Collider obstacleCollider)
+    // 물리 충돌 전에 주변 장애물 감지
+    private void FixedUpdate()
     {
-        if (!isPhasing ||
-            playerCollider == null ||
-            obstacleCollider == null)
+        if (!isPhasing)
             return;
 
+        Collider[] obstacles = Physics.OverlapSphere(
+            transform.position,
+            detectionRange
+        );
+
+        foreach (Collider obstacle in obstacles)
+        {
+            if (obstacle == null || obstacle.isTrigger)
+                continue;
+
+            if (obstacle.transform.IsChildOf(transform))
+                continue;
+
+            if (!IsObstacle(obstacle))
+                continue;
+
+            foreach (Collider playerCollider in playerColliders)
+            {
+                if (playerCollider == null || !playerCollider.enabled)
+                    continue;
+
+                IgnoreCollisionPair(playerCollider, obstacle);
+            }
+        }
+    }
+
+    // 장애물인지 확인
+    private bool IsObstacle(Collider col)
+    {
+        Transform current = col.transform;
+
+        while (current != null)
+        {
+            if (current.CompareTag("Obstacle"))
+                return true;
+
+            current = current.parent;
+        }
+
+        return false;
+    }
+
+    // 충돌 무시 적용
+    private void IgnoreCollisionPair(
+        Collider player,
+        Collider obstacle)
+    {
         foreach (CollisionPair pair in ignoredPairs)
         {
-            if (pair.player == playerCollider &&
-                pair.obstacle == obstacleCollider)
+            if (pair.player == player &&
+                pair.obstacle == obstacle)
                 return;
         }
 
-        Physics.IgnoreCollision(
-            playerCollider,
-            obstacleCollider,
-            true
-        );
+        Physics.IgnoreCollision(player, obstacle, true);
 
         ignoredPairs.Add(new CollisionPair
         {
-            player = playerCollider,
-            obstacle = obstacleCollider
+            player = player,
+            obstacle = obstacle
         });
     }
 
-    // 페이즈 종료 시 충돌 복구
+    // 충돌 복구
     private void RestoreCollisions()
     {
         foreach (CollisionPair pair in ignoredPairs)
@@ -120,5 +170,20 @@ public class PhaseAbility : MonoBehaviour
         }
 
         ignoredPairs.Clear();
+    }
+
+    private void OnDisable()
+    {
+        RestoreCollisions();
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.magenta;
+
+        Gizmos.DrawWireSphere(
+            transform.position,
+            detectionRange
+        );
     }
 }

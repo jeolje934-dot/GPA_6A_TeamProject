@@ -2215,7 +2215,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uCF54\uC778 \uD68D\uB4DD\uB7C9\uC774 \uC99D\uAC00\uD569\uB2C8\uB2E4"
+  m_text: "\uC7A5\uC560\uBB3C\uC5D0 \uD55C \uBC88 \uCDA9\uB3CC\uD574\uB3C4 \uBCF4\uD638\uB9C9\uC774
+    \uBC29\uC5B4\uD569\uB2C8\uB2E4."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7e4df01711338f147a0390c350963bd2, type: 2}
   m_sharedMaterial: {fileID: -998496503442118532, guid: 7e4df01711338f147a0390c350963bd2, type: 2}

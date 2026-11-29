@@ -17,11 +17,28 @@ public class CollisionHandler : MonoBehaviour
     }
 
     // 장애물 충돌 처리
+
     private void OnCollisionEnter(Collision collision)
     {
         if (isDead) return;
 
-        if (!collision.gameObject.CompareTag("Obstacle"))
+        // 장애물 확인
+        Transform hitObject = collision.collider.transform;
+
+        bool isObstacle = false;
+
+        while (hitObject != null)
+        {
+            if (hitObject.CompareTag("Obstacle"))
+            {
+                isObstacle = true;
+                break;
+            }
+
+            hitObject = hitObject.parent;
+        }
+
+        if (!isObstacle)
             return;
 
         // 페이즈 코어 확인
@@ -31,17 +48,7 @@ public class CollisionHandler : MonoBehaviour
             phase.enabled &&
             phase.IsPhasing())
         {
-            Collider playerCollider = GetComponent<Collider>();
-
-            if (playerCollider != null && collision.collider != null)
-            {
-                phase.IgnoreCollision(
-                    playerCollider,
-                    collision.collider
-                );
-            }
-
-            Debug.Log("페이즈 발동 중! 장애물 통과!");
+            Debug.Log("페이즈 발동 중!");
             return;
         }
 
@@ -52,14 +59,15 @@ public class CollisionHandler : MonoBehaviour
         {
             if (shield.TryAbsorbHit())
             {
-                Debug.Log("실드가 장애물을 막았습니다!");
+                Debug.Log("실드로 충돌 방어 성공!");
                 return;
             }
         }
 
-        // 방어 능력이 없으면 게임 오버
+        // 방어 실패 시 게임 오버
         Die();
     }
+
 
     // 코인 및 치장 아이템 획득
     private void OnTriggerEnter(Collider other)

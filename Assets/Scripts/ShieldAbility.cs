@@ -10,17 +10,19 @@ public class ShieldAbility : MonoBehaviour
 
     private void OnEnable()
     {
-        // 게임 시작 시 실드 충전
         remainingShields = shieldCount;
 
-        Debug.Log("에너지 실드 준비 완료!");
+        Debug.Log("에너지 실드 준비 완료! 남은 실드: " + remainingShields);
     }
 
-    // 장애물 충돌 시 실드 사용
+    // 실드 사용
     public bool TryAbsorbHit()
     {
         if (remainingShields <= 0)
+        {
+            Debug.Log("실드가 모두 소모되었습니다.");
             return false;
+        }
 
         remainingShields--;
 

@@ -16,7 +16,6 @@ public class PlayerFallDetector : MonoBehaviour
     private void Start()
     {
         Time.timeScale = 1f;
-
         isGameOver = false;
 
         if (gameOverPanel != null)
@@ -30,18 +29,8 @@ public class PlayerFallDetector : MonoBehaviour
         if (isGameOver)
             return;
 
+        // 맵 아래로 떨어졌을 때만 게임 오버
         if (transform.position.y < fallLimit)
-        {
-            GameOver();
-        }
-    }
-
-    private void OnCollisionEnter(Collision collision)
-    {
-        if (isGameOver)
-            return;
-
-        if (collision.gameObject.CompareTag("Obstacle"))
         {
             GameOver();
         }
@@ -54,7 +43,7 @@ public class PlayerFallDetector : MonoBehaviour
 
         isGameOver = true;
 
-        Debug.Log("게임 오버 발생!");
+        Debug.Log("플레이어 낙하! 게임 오버!");
 
         Time.timeScale = 0f;
 

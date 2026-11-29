@@ -7433,8 +7433,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5dc3ab118469d494199389edf7131f67, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PhaseAbility
-  phaseDuration: 3
+  phaseDuration: 5
   phaseCooldown: 15
+  detectionRange: 3
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
